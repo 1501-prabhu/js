@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breadth-First Search Pattern - Complete DSA Analysis</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <style>
+        html {
+            font-size: 62.5%;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --primaryColor: #2596be;
+            --secondaryColor: #5bc1da;
+            --tertiaryColor: #666666;
+            --darkColor: #000000;
+            --lightColor: #ffffff;
+            --regularFont: 1.6rem;
+            --headingFont: 4rem;
+            --ffPrimary: "Playfair Display", serif;
+            --ffSecondary: "Inter", sans-serif;
+            --ffCode: "JetBrains Mono", monospace;
+            --border: 1px solid var(--primaryColor);
+            --borderRadius: 0.5rem;
+            --primaryShadow: 0 4px 8px rgba(20, 71, 108, 0.15);
+            --secondaryShadow: 0 8px 16px rgba(20, 71, 108, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--ffSecondary);
+            font-size: var(--regularFont);
+            line-height: 1.6;
+            color: var(--darkColor);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primaryColor), var(--secondaryColor));
+            color: var(--lightColor);
+            padding: 6rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="60" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="20" fill="url(%23grain)"/></svg>') repeat;
+            opacity: 0.3;
+        }
+
+        .header h1 {
+            font-family: var(--ffPrimary);
+            font-size: 5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav {
+            background: var(--lightColor);
+            padding: 2rem 0;
+            box-shadow: var(--primaryShadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            list-style: none;
+            justify-content: center;
+        }
+
+        .nav-link {
+            color: var(--primaryColor);
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            border-radius: var(--borderRadius);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: var(--primaryColor);
+            color: var(--lightColor);
+            transform: translateY(-2px);
+        }
+
+        .main {
+            padding: 4rem 0;
+        }
+
+        .section {
+            background: var(--lightColor);
+            margin-bottom: 3rem;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: var(--secondaryShadow);
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, var(--primaryColor), var(--secondaryColor));
+            color: var(--lightColor);
+            padding: 2rem;
+        }
+
+        .section-header h2 {
+            font-family: var(--ffPrimary);
+            font-size: 3rem;
+            font-weight: 600;
+        }
+
+        .section-content {
+            padding: 3rem;
+        }
+
+        h3 {
+            font-family: var(--ffSecondary);
+            font-size: 2.4rem;
+            font-weight: 600;
+            color: var(--primaryColor);
+            margin: 2rem 0 1rem 0;
+        }
+
+        h4 {
+            font-family: var(--ffSecondary);
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--tertiaryColor);
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        h5 {
+            font-family: var(--ffSecondary);
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: var(--primaryColor);
+            margin: 1rem 0;
+        }
+
+        p,
+        li {
+            font-family: var(--ffSecondary);
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        ul,
+        ol {
+            margin-left: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .code-container {
+            position: relative;
+            margin: 2rem 0;
+            border-radius: var(--borderRadius);
+            overflow: hidden;
+            box-shadow: var(--primaryShadow);
+        }
+
+        .code-header {
+            background: #2d3748;
+            color: var(--lightColor);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--ffCode);
+            font-size: 1.4rem;
+        }
+
+        .copy-btn {
+            background: var(--primaryColor);
+            color: var(--lightColor);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            font-family: var(--ffSecondary);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--secondaryColor);
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: #48bb78;
+        }
+
+        pre {
+            margin: 0;
+            font-family: var(--ffCode) !important;
+            font-size: 1.3rem;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        code {
+            font-family: var(--ffCode) !important;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: var(--borderRadius);
+            box-shadow: var(--primaryShadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--lightColor);
+        }
+
+        th {
+            background: var(--primaryColor);
+            color: var(--lightColor);
+            padding: 1.5rem;
+            text-align: left;
+            font-family: var(--ffSecondary);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-family: var(--ffSecondary);
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .alert {
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: var(--borderRadius);
+            border-left: 4px solid var(--primaryColor);
+            background: #f0f9ff;
+        }
+
+        .alert-warning {
+            border-left-color: #f59e0b;
+            background: #fefbf2;
+        }
+
+        .alert-success {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primaryColor);
+            color: var(--lightColor);
+            border: none;
+            border-radius: 50%;
+            width: 5rem;
+            height: 5rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            font-size: 2rem;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background: var(--secondaryColor);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 3.5rem;
+            }
+
+            .header .subtitle {
+                font-size: 1.6rem;
+            }
+
+            .nav-list {
+                gap: 1rem;
+            }
+
+            .nav-link {
+                padding: 0.8rem 1rem;
+                font-size: 1.4rem;
+            }
+
+            .section-content {
+                padding: 2rem;
+            }
+
+            h2 {
+                font-size: 2.5rem;
+            }
+
+            h3 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primaryColor);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(to right, var(--primaryColor), var(--secondaryColor));
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <header class="header">
+        <div class="container">
+            <h1>Breadth-First Search Pattern</h1>
+            <p class="subtitle">Complete DSA Analysis</p>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="container">
+            <ul class="nav-list">
+                <li><a href="#definition" class="nav-link">Definition</a></li>
+                <li><a href="#idea" class="nav-link">Idea</a></li>
+                <li><a href="#when-where" class="nav-link">When & Where</a></li>
+                <li><a href="#problems" class="nav-link">Problems</a></li>
+                <li><a href="#code" class="nav-link">Code</a></li>
+                <li><a href="#complexity" class="nav-link">Complexity</a></li>
+                <li><a href="#examples" class="nav-link">Examples</a></li>
+                <li><a href="#applications" class="nav-link">Applications</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main">
+        <div class="container">
+            <!-- Definition Section -->
+            <section id="definition" class="section">
+                <div class="section-header">
+                    <h2>1. Definition</h2>
+                </div>
+                <div class="section-content">
+                    <p><strong>Breadth-First Search (BFS)</strong> is a graph traversal algorithm that explores vertices
+                        level by level, starting from a source vertex. It visits all neighbors at the present depth
+                        before moving to vertices at the next depth level. BFS uses a queue data structure to keep track
+                        of vertices to be explored.</p>
+
+                    <h4>Key Characteristics:</h4>
+                    <ul>
+                        <li>Explores nodes level by level (layer by layer)</li>
+                        <li>Uses a Queue (FIFO) data structure</li>
+                        <li>Guarantees shortest path in unweighted graphs</li>
+                        <li>Visits each vertex exactly once</li>
+                        <li>Marks vertices as visited to avoid cycles</li>
+                        <li>Can be used on both directed and undirected graphs</li>
+                    </ul>
+
+                    <div class="alert">
+                        <h4>BFS vs DFS:</h4>
+                        <p><strong>BFS</strong> explores breadth-wise (level by level) using a queue, while
+                            <strong>DFS</strong> explores depth-wise (as far as possible along each branch) using a
+                            stack or recursion.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Idea Section -->
+            <section id="idea" class="section">
+                <div class="section-header">
+                    <h2>2. Idea</h2>
+                </div>
+                <div class="section-content">
+                    <p>The core idea of BFS is to explore the graph in layers, starting from a source vertex and
+                        expanding outward in all directions simultaneously. Think of it as ripples in water spreading
+                        from a central point.</p>
+
+                    <h4>BFS Process:</h4>
+                    <ol>
+                        <li><strong>Start:</strong> Begin at the source vertex and mark it as visited</li>
+                        <li><strong>Enqueue:</strong> Add the source vertex to a queue</li>
+                        <li><strong>Dequeue:</strong> Remove the front vertex from the queue</li>
+                        <li><strong>Explore Neighbors:</strong> Visit all unvisited neighbors of the current vertex</li>
+                        <li><strong>Mark and Enqueue:</strong> Mark neighbors as visited and add them to the queue</li>
+                        <li><strong>Repeat:</strong> Continue until the queue is empty</li>
+                    </ol>
+
+                    <h4>Visual Representation:</h4>
+                    <pre>
+    Graph:         1
+                 / | \
+                2  3  4
+               /|     |\
+              5 6     7 8
+
+BFS Traversal from vertex 1:
+Level 0: [1]
+Level 1: [2, 3, 4]
+Level 2: [5, 6, 7, 8]
+
+Order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
+                    </pre>
+
+                    <h4>Properties:</h4>
+                    <ul>
+                        <li><strong>Completeness:</strong> BFS will find a solution if one exists</li>
+                        <li><strong>Optimality:</strong> BFS finds the shortest path in unweighted graphs</li>
+                        <li><strong>Level Order:</strong> Processes nodes in level order</li>
+                        <li><strong>Distance Calculation:</strong> Naturally computes shortest distances</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- When & Where Section -->
+            <section id="when-where" class="section">
+                <div class="section-header">
+                    <h2>3. When & Where to Use</h2>
+                </div>
+                <div class="section-content">
+                    <h3>When to Use BFS:</h3>
+                    <ul>
+                        <li><strong>Shortest Path:</strong> Finding shortest path in unweighted graphs</li>
+                        <li><strong>Level Order Traversal:</strong> When you need to process nodes level by level</li>
+                        <li><strong>Minimum Steps:</strong> Finding minimum number of moves/steps</li>
+                        <li><strong>Connected Components:</strong> Finding all connected components</li>
+                        <li><strong>Nearest Neighbor:</strong> Finding closest/nearest elements</li>
+                        <li><strong>Graph Bipartiteness:</strong> Checking if a graph is bipartite</li>
+                        <li><strong>Web Crawling:</strong> Crawling web pages level by level</li>
+                    </ul>
+
+                    <h3>Where to Use BFS:</h3>
+                    <ul>
+                        <li><strong>Tree Level Order Traversal</strong></li>
+                        <li><strong>Shortest Path in Unweighted Graph</strong></li>
+                        <li><strong>Social Network Analysis</strong> (friends at distance k)</li>
+                        <li><strong>GPS Navigation Systems</strong></li>
+                        <li><strong>Network Broadcasting</strong></li>
+                        <li><strong>Maze Solving</strong> (shortest path)</li>
+                        <li><strong>Garbage Collection</strong> (Cheney's algorithm)</li>
+                        <li><strong>Finding all nodes within k distance</strong></li>
+                    </ul>
+
+                    <div class="alert alert-warning">
+                        <h4>When NOT to Use BFS:</h4>
+                        <ul>
+                            <li><strong>Weighted Graphs:</strong> Use Dijkstra's algorithm instead</li>
+                            <li><strong>Deep Solutions:</strong> When solution is far from root (DFS might be better)
+                            </li>
+                            <li><strong>Memory Constraints:</strong> BFS can use more memory than DFS</li>
+                            <li><strong>Path Finding in Very Wide Graphs:</strong> Can be memory intensive</li>
+                        </ul>
+                    </div>
+
+                    <h3>BFS vs DFS Decision Matrix:</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Scenario</th>
+                                    <th>Use BFS</th>
+                                    <th>Use DFS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Shortest Path</td>
+                                    <td>✓ Yes</td>
+                                    <td>✗ No</td>
+                                </tr>
+                                <tr>
+                                    <td>Memory Efficiency</td>
+                                    <td>✗ No (Wide graphs)</td>
+                                    <td>✓ Yes (Deep graphs)</td>
+                                </tr>
+                                <tr>
+                                    <td>Level Order</td>
+                                    <td>✓ Yes</td>
+                                    <td>✗ No</td>
+                                </tr>
+                                <tr>
+                                    <td>Detecting Cycles</td>
+                                    <td>✓ Yes</td>
+                                    <td>✓ Yes</td>
+                                </tr>
+                                <tr>
+                                    <td>Topological Sort</td>
+                                    <td>Possible</td>
+                                    <td>✓ Better</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- List of Problems Section -->
+            <section id="problems" class="section">
+                <div class="section-header">
+                    <h2>4. List of Problems</h2>
+                </div>
+                <div class="section-content">
+                    <h3>Easy Level:</h3>
+                    <ol>
+                        <li><strong>Binary Tree Level Order Traversal</strong></li>
+                        <li><strong>Number of Islands</strong></li>
+                        <li><strong>Symmetric Tree</strong></li>
+                        <li><strong>Minimum Depth of Binary Tree</strong></li>
+                        <li><strong>Invert Binary Tree</strong></li>
+                        <li><strong>Same Tree</strong></li>
+                        <li><strong>Flood Fill</strong></li>
+                    </ol>
+
+                    <h3>Medium Level:</h3>
+                    <ol start="8">
+                        <li><strong>Rotting Oranges</strong></li>
+                        <li><strong>Word Ladder</strong></li>
+                        <li><strong>01 Matrix</strong></li>
+                        <li><strong>Binary Tree Zigzag Level Order Traversal</strong></li>
+                        <li><strong>Walls and Gates</strong></li>
+                        <li><strong>Clone Graph</strong></li>
+                        <li><strong>Open the Lock</strong></li>
+                        <li><strong>Shortest Path in Binary Matrix</strong></li>
+                    </ol>
+
+                    <h3>Hard Level:</h3>
+                    <ol start="16">
+                        <li><strong>Word Ladder II</strong></li>
+                        <li><strong>Minimum Moves to Reach Target with Rotations</strong></li>
+                        <li><strong>Shortest Path to Get All Keys</strong></li>
+                        <li><strong>Cut Off Trees for Golf Event</strong></li>
+                        <li><strong>Shortest Distance from All Buildings</strong></li>
+                    </ol>
+
+                    <h3>Graph Problems:</h3>
+                    <ol start="21">
+                        <li><strong>Course Schedule</strong></li>
+                        <li><strong>Pacific Atlantic Water Flow</strong></li>
+                        <li><strong>Surrounded Regions</strong></li>
+                        <li><strong>Network Delay Time</strong></li>
+                        <li><strong>Snakes and Ladders</strong></li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Code Section -->
+            <section id="code" class="section">
+                <div class="section-header">
+                    <h2>5. Code</h2>
+                </div>
+                <div class="section-content">
+                    <h3>Basic BFS Template for Graphs:</h3>
+
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Graph BFS Template</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+
+def bfs_graph(graph, start):
+    """
+    Generic BFS for graph traversal
+    Time: O(V + E), Space: O(V)
+    """
+    visited = set()
+    queue = deque([start])
+    visited.add(start)
+    result = []
+    
+    while queue:
+        vertex = queue.popleft()
+        result.append(vertex)
+        
+        # Visit all adjacent vertices
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    
+    return result</code></pre>
+                    </div>
+
+                    <h3>BFS Template for Trees:</h3>
+
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Tree BFS Template</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def bfs_tree_level_order(root):
+    """
+    BFS for tree level order traversal
+    Time: O(N), Space: O(W) where W is max width
+    """
+    if not root:
+        return []
+    
+    result = []
+    queue = deque([root])
+    
+    while queue:
+        level_size = len(queue)
+        current_level = []
+        
+        for _ in range(level_size):
+            node = queue.popleft()
+            current_level.append(node.val)
+            
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        
+        result.append(current_level)
+    
+    return result</code></pre>
+                    </div>
+
+                    <h3>BFS Template for Grid/Matrix:</h3>
+
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Grid BFS Template</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+
+def bfs_grid(grid, start_row, start_col):
+    """
+    BFS for 2D grid traversal
+    Time: O(rows × cols), Space: O(rows × cols)
+    """
+    if not grid or not grid[0]:
+        return []
+    
+    rows, cols = len(grid), len(grid[0])
+    visited = set()
+    queue = deque([(start_row, start_col)])
+    visited.add((start_row, start_col))
+    result = []
+    
+    # 4 directions: up, down, left, right
+    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    
+    while queue:
+        row, col = queue.popleft()
+        result.append((row, col))
+        
+        for dr, dc in directions:
+            new_row, new_col = row + dr, col + dc
+            
+            # Check bounds and if not visited
+            if (0 <= new_row < rows and 
+                0 <= new_col < cols and 
+                (new_row, new_col) not in visited and
+                grid[new_row][new_col] != 0):  # Assuming 0 is obstacle
+                
+                visited.add((new_row, new_col))
+                queue.append((new_row, new_col))
+    
+    return result</code></pre>
+                    </div>
+
+                    <h3>BFS Template for Shortest Path:</h3>
+
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Shortest Path BFS Template</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+
+def bfs_shortest_path(graph, start, end):
+    """
+    BFS to find shortest path in unweighted graph
+    Time: O(V + E), Space: O(V)
+    """
+    queue = deque([(start, [start])])  # (vertex, path)
+    visited = {start}
+    
+    while queue:
+        vertex, path = queue.popleft()
+        
+        if vertex == end:
+            return path
+        
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, path + [neighbor]))
+    
+    return None  # No path found</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Structures Section -->
+            <section id="data-structures" class="section">
+                <div class="section-header">
+                    <h2>6. What Data Structures & Algorithms Used</h2>
+                </div>
+                <div class="section-content">
+                    <h3>Data Structures:</h3>
+                    <ul>
+                        <li><strong>Queue (Deque):</strong> Core data structure for BFS traversal (FIFO)</li>
+                        <li><strong>Set/Hash Set:</strong> To track visited vertices efficiently (O(1) lookup)</li>
+                        <li><strong>Dictionary/Hash Map:</strong> For adjacency list representation of graphs</li>
+                        <li><strong>Array/List:</strong> To store level order results</li>
+                        <li><strong>2D Array/Matrix:</strong> For grid-based problems</li>
+                        <li><strong>Tuple:</strong> For storing coordinates in grid problems</li>
+                    </ul>
+
+                    <h3>Supporting Algorithms:</h3>
+                    <ul>
+                        <li><strong>Graph Representation:</strong> Adjacency List or Adjacency Matrix</li>
+                        <li><strong>Level Order Processing:</strong> Processing nodes level by level</li>
+                        <li><strong>Path Reconstruction:</strong> Tracking parent nodes for path finding</li>
+                        <li><strong>Cycle Detection:</strong> Using visited set</li>
+                    </ul>
+
+                    <h3>Common Patterns:</h3>
+                    <ul>
+                        <li><strong>Single Source BFS:</strong> Start from one vertex</li>
+                        <li><strong>Multi-Source BFS:</strong> Start from multiple vertices simultaneously</li>
+                        <li><strong>Bidirectional BFS:</strong> Search from both start and end</li>
+                        <li><strong>0-1 BFS:</strong> BFS variant for graphs with 0 and 1 edge weights</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Complexity Section -->
+            <section id="complexity" class="section">
+                <div class="section-header">
+                    <h2>7. Time Complexity</h2>
+                </div>
+                <div class="section-content">
+                    <h3>General Time Complexity:</h3>
+                    <ul>
+                        <li><strong>Graph (Adjacency List):</strong> O(V + E)
+                            <ul>
+                                <li>V = number of vertices</li>
+                                <li>E = number of edges</li>
+                                <li>Each vertex is processed once: O(V)</li>
+                                <li>Each edge is explored once: O(E)</li>
+                            </ul>
+                        </li>
+                        <li><strong>Graph (Adjacency Matrix):</strong> O(V²)
+                            <ul>
+                                <li>For each vertex, check all V vertices</li>
+                            </ul>
+                        </li>
+                        <li><strong>Tree:</strong> O(N)
+                            <ul>
+                                <li>N = number of nodes</li>
+                                <li>Each node is visited exactly once</li>
+                            </ul>
+                        </li>
+                        <li><strong>Grid/Matrix:</strong> O(rows × cols)
+                            <ul>
+                                <li>Each cell is visited at most once</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h3>Operation Complexities:</h3>
+                    <ul>
+                        <li><strong>Enqueue/Dequeue:</strong> O(1) amortized</li>
+                        <li><strong>Check if visited:</strong> O(1) with hash set</li>
+                        <li><strong>Getting neighbors:</strong> O(degree of vertex)</li>
+                    </ul>
+
+                    <h2>8. Space Complexity</h2>
+                    <h3>General Space Complexity:</h3>
+                    <ul>
+                        <li><strong>Queue:</strong> O(V) in worst case
+                            <ul>
+                                <li>In worst case, all vertices might be in queue</li>
+                                <li>For binary tree: O(W) where W is maximum width</li>
+                            </ul>
+                        </li>
+                        <li><strong>Visited Set:</strong> O(V)
+                            <ul>
+                                <li>Stores all visited vertices</li>
+                            </ul>
+                        </li>
+                        <li><strong>Total Space:</strong> O(V)
+                            <ul>
+                                <li>Dominated by queue and visited set</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h3>Specific Examples:</h3>
+                    <ul>
+                        <li><strong>Binary Tree Level Order:</strong> O(W) where W is max width of tree</li>
+                        <li><strong>Graph Traversal:</strong> O(V) for queue + visited set</li>
+                        <li><strong>Grid BFS:</strong> O(rows × cols) for visited set</li>
+                        <li><strong>Shortest Path with Parent Tracking:</strong> O(V) additional for parent map</li>
+                    </ul>
+
+                    <div class="alert">
+                        <h4>Memory Comparison:</h4>
+                        <p><strong>BFS</strong> generally uses more memory than DFS because it stores all nodes at the
+                            current level in the queue. For a complete binary tree, BFS queue can hold up to N/2 nodes
+                            at the last level, while DFS stack depth is only O(log N).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Concept Python Code Section -->
+            <section id="examples" class="section">
+                <div class="section-header">
+                    <h2>9. Concept Python Code</h2>
+                </div>
+                <div class="section-content">
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - BFS Implementations Collection</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque, defaultdict
+
+class BFSAlgorithms:
+    """
+    Collection of BFS algorithm implementations
+    """
+    
+    def bfs_graph_traversal(self, graph, start):
+        """
+        Basic BFS traversal of a graph
+        Time: O(V + E), Space: O(V)
+        """
+        visited = set([start])
+        queue = deque([start])
+        result = []
+        
+        while queue:
+            vertex = queue.popleft()
+            result.append(vertex)
+            
+            for neighbor in graph.get(vertex, []):
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
+        
+        return result
+    
+    def bfs_shortest_path_length(self, graph, start, end):
+        """
+        Find shortest path length in unweighted graph
+        Time: O(V + E), Space: O(V)
+        """
+        if start == end:
+            return 0
+        
+        visited = {start}
+        queue = deque([(start, 0)])  # (vertex, distance)
+        
+        while queue:
+            vertex, distance = queue.popleft()
+            
+            for neighbor in graph.get(vertex, []):
+                if neighbor == end:
+                    return distance + 1
+                
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append((neighbor, distance + 1))
+        
+        return -1  # No path found
+    
+    def bfs_level_order_tree(self, root):
+        """
+        Level order traversal of binary tree
+        Time: O(N), Space: O(W) where W is max width
+        """
+        if not root:
+            return []
+        
+        result = []
+        queue = deque([root])
+        
+        while queue:
+            level_size = len(queue)
+            current_level = []
+            
+            for _ in range(level_size):
+                node = queue.popleft()
+                current_level.append(node.val)
+                
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+            
+            result.append(current_level)
+        
+        return result
+    
+    def bfs_connected_components(self, n, edges):
+        """
+        Count number of connected components in undirected graph
+        Time: O(V + E), Space: O(V)
+        """
+        # Build adjacency list
+        graph = defaultdict(list)
+        for u, v in edges:
+            graph[u].append(v)
+            graph[v].append(u)
+        
+        visited = set()
+        components = 0
+        
+        for vertex in range(n):
+            if vertex not in visited:
+                components += 1
+                queue = deque([vertex])
+                visited.add(vertex)
+                
+                while queue:
+                    node = queue.popleft()
+                    for neighbor in graph[node]:
+                        if neighbor not in visited:
+                            visited.add(neighbor)
+                            queue.append(neighbor)
+        
+        return components
+    
+    def bfs_is_bipartite(self, graph):
+        """
+        Check if graph is bipartite (2-colorable)
+        Time: O(V + E), Space: O(V)
+        """
+        n = len(graph)
+        color = [-1] * n  # -1: uncolored, 0: color A, 1: color B
+        
+        for start in range(n):
+            if color[start] == -1:
+                queue = deque([start])
+                color[start] = 0
+                
+                while queue:
+                    vertex = queue.popleft()
+                    
+                    for neighbor in graph[vertex]:
+                        if color[neighbor] == -1:
+                            color[neighbor] = 1 - color[vertex]
+                            queue.append(neighbor)
+                        elif color[neighbor] == color[vertex]:
+                            return False  # Same color as neighbor
+        
+        return True
+
+# Example usage
+bfs = BFSAlgorithms()
+
+# Graph represented as adjacency list
+graph = {
+    0: [1, 2],
+    1: [0, 3, 4],
+    2: [0, 5],
+    3: [1],
+    4: [1],
+    5: [2]
+}
+
+print("BFS Traversal:", bfs.bfs_graph_traversal(graph, 0))
+print("Shortest path length from 0 to 5:", bfs.bfs_shortest_path_length(graph, 0, 5))
+print("Connected components:", bfs.bfs_connected_components(6, [(0,1), (1,2), (3,4)]))
+print("Is bipartite:", bfs.bfs_is_bipartite([[1,3],[0,2],[1,3],[0,2]]))</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Problem Python Code Section -->
+            <section id="problem-examples" class="section">
+                <div class="section-header">
+                    <h2>10. Problem Python Code with Actual Values</h2>
+                </div>
+                <div class="section-content">
+                    <h3>Rotting Oranges Problem:</h3>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Rotting Oranges (Multi-Source BFS)</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+
+def solve_rotting_oranges():
+    """
+    LeetCode 994 - Rotting Oranges
+    Find minimum time for all oranges to rot
+    Multi-source BFS problem
+    """
+    grid = [
+        [2, 1, 1],
+        [1, 1, 0],
+        [0, 1, 1]
+    ]
+    
+    def oranges_rotting(grid):
+        rows, cols = len(grid), len(grid[0])
+        queue = deque()
+        fresh_count = 0
+        
+        # Find all rotten oranges and count fresh ones
+        for r in range(rows):
+            for c in range(cols):
+                if grid[r][c] == 2:
+                    queue.append((r, c, 0))  # (row, col, time)
+                elif grid[r][c] == 1:
+                    fresh_count += 1
+        
+        if fresh_count == 0:
+            return 0
+        
+        directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        max_time = 0
+        
+        while queue:
+            row, col, time = queue.popleft()
+            max_time = max(max_time, time)
+            
+            for dr, dc in directions:
+                new_row, new_col = row + dr, col + dc
+                
+                if (0 <= new_row < rows and 
+                    0 <= new_col < cols and 
+                    grid[new_row][new_col] == 1):
+                    
+                    grid[new_row][new_col] = 2  # Make it rotten
+                    fresh_count -= 1
+                    queue.append((new_row, new_col, time + 1))
+        
+        return max_time if fresh_count == 0 else -1
+    
+    result = oranges_rotting(grid)
+    print("Grid:")
+    print("[2, 1, 1]")
+    print("[1, 1, 0]")
+    print("[0, 1, 1]")
+    print(f"\nMinimum minutes until no fresh oranges: {result}")
+    return result
+
+solve_rotting_oranges()</code></pre>
+                    </div>
+
+                    <h3>Word Ladder Problem:</h3>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Word Ladder (Shortest Transformation)</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque, defaultdict
+
+def solve_word_ladder():
+    """
+    LeetCode 127 - Word Ladder
+    Find shortest transformation sequence from beginWord to endWord
+    """
+    begin_word = "hit"
+    end_word = "cog"
+    word_list = ["hot", "dot", "dog", "lot", "log", "cog"]
+    
+    def ladder_length(begin_word, end_word, word_list):
+        if end_word not in word_list:
+            return 0
+        
+        # Preprocess words into pattern dictionary
+        # e.g., "hit" -> "*it", "h*t", "hi*"
+        word_set = set(word_list)
+        word_set.add(begin_word)
+        
+        # Build pattern to words mapping
+        patterns = defaultdict(list)
+        for word in word_set:
+            for i in range(len(word)):
+                pattern = word[:i] + '*' + word[i+1:]
+                patterns[pattern].append(word)
+        
+        # BFS
+        queue = deque([(begin_word, 1)])
+        visited = {begin_word}
+        
+        while queue:
+            word, length = queue.popleft()
+            
+            if word == end_word:
+                return length
+            
+            # Try all possible transformations
+            for i in range(len(word)):
+                pattern = word[:i] + '*' + word[i+1:]
+                
+                for next_word in patterns[pattern]:
+                    if next_word not in visited:
+                        visited.add(next_word)
+                        queue.append((next_word, length + 1))
+        
+        return 0
+    
+    result = ladder_length(begin_word, end_word, word_list)
+    print(f"Begin word: {begin_word}")
+    print(f"End word: {end_word}")
+    print(f"Word list: {word_list}")
+    print(f"\nShortest transformation sequence length: {result}")
+    print(f"Transformation path: hit → hot → dot → dog → cog")
+    return result
+
+solve_word_ladder()</code></pre>
+                    </div>
+
+                    <h3>Number of Islands Problem:</h3>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Number of Islands (Grid BFS)</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+
+def solve_number_of_islands():
+    """
+    LeetCode 200 - Number of Islands
+    Count number of islands in a 2D grid
+    """
+    grid = [
+        ["1", "1", "0", "0", "0"],
+        ["1", "1", "0", "0", "0"],
+        ["0", "0", "1", "0", "0"],
+        ["0", "0", "0", "1", "1"]
+    ]
+    
+    def num_islands(grid):
+        if not grid or not grid[0]:
+            return 0
+        
+        rows, cols = len(grid), len(grid[0])
+        islands = 0
+        
+        def bfs(start_row, start_col):
+            queue = deque([(start_row, start_col)])
+            grid[start_row][start_col] = "0"  # Mark as visited
+            
+            directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+            
+            while queue:
+                row, col = queue.popleft()
+                
+                for dr, dc in directions:
+                    new_row, new_col = row + dr, col + dc
+                    
+                    if (0 <= new_row < rows and 
+                        0 <= new_col < cols and 
+                        grid[new_row][new_col] == "1"):
+                        
+                        grid[new_row][new_col] = "0"
+                        queue.append((new_row, new_col))
+        
+        for r in range(rows):
+            for c in range(cols):
+                if grid[r][c] == "1":
+                    islands += 1
+                    bfs(r, c)
+        
+        return islands
+    
+    result = num_islands(grid)
+    print("Grid (1 = land, 0 = water):")
+    for row in [["1", "1", "0", "0", "0"],
+                ["1", "1", "0", "0", "0"],
+                ["0", "0", "1", "0", "0"],
+                ["0", "0", "0", "1", "1"]]:
+        print(row)
+    print(f"\nNumber of islands: {result}")
+    return result
+
+solve_number_of_islands()</code></pre>
+                    </div>
+
+                    <h3>Binary Tree Right Side View:</h3>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Binary Tree Right Side View</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def solve_right_side_view():
+    """
+    LeetCode 199 - Binary Tree Right Side View
+    Return values of nodes visible from right side
+    """
+    # Build tree:      1
+    #                /   \
+    #               2     3
+    #                \     \
+    #                 5     4
+    root = TreeNode(1)
+    root.left = TreeNode(2)
+    root.right = TreeNode(3)
+    root.left.right = TreeNode(5)
+    root.right.right = TreeNode(4)
+    
+    def right_side_view(root):
+        if not root:
+            return []
+        
+        result = []
+        queue = deque([root])
+        
+        while queue:
+            level_size = len(queue)
+            
+            for i in range(level_size):
+                node = queue.popleft()
+                
+                # Add rightmost node of each level
+                if i == level_size - 1:
+                    result.append(node.val)
+                
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+        
+        return result
+    
+    result = right_side_view(root)
+    print("Tree structure:")
+    print("      1")
+    print("    /   \\")
+    print("   2     3")
+    print("    \\     \\")
+    print("     5     4")
+    print(f"\nRight side view: {result}")
+    return result
+
+solve_right_side_view()</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LeetCode Problems Section -->
+            <section id="leetcode" class="section">
+                <div class="section-header">
+                    <h2>11. LeetCode Problems</h2>
+                </div>
+                <div class="section-content">
+                    <h3>Easy Problems:</h3>
+                    <ol>
+                        <li><strong>LeetCode 104 - Maximum Depth of Binary Tree</strong></li>
+                        <li><strong>LeetCode 111 - Minimum Depth of Binary Tree</strong></li>
+                        <li><strong>LeetCode 226 - Invert Binary Tree</strong></li>
+                        <li><strong>LeetCode 637 - Average of Levels in Binary Tree</strong></li>
+                        <li><strong>LeetCode 733 - Flood Fill</strong></li>
+                    </ol>
+
+                    <h3>Medium Problems:</h3>
+                    <ol start="6">
+                        <li><strong>LeetCode 102 - Binary Tree Level Order Traversal</strong></li>
+                        <li><strong>LeetCode 103 - Binary Tree Zigzag Level Order Traversal</strong></li>
+                        <li><strong>LeetCode 107 - Binary Tree Level Order Traversal II</strong></li>
+                        <li><strong>LeetCode 199 - Binary Tree Right Side View</strong></li>
+                        <li><strong>LeetCode 200 - Number of Islands</strong></li>
+                        <li><strong>LeetCode 207 - Course Schedule</strong></li>
+                        <li><strong>LeetCode 279 - Perfect Squares</strong></li>
+                        <li><strong>LeetCode 286 - Walls and Gates</strong></li>
+                        <li><strong>LeetCode 417 - Pacific Atlantic Water Flow</strong></li>
+                        <li><strong>LeetCode 433 - Minimum Genetic Mutation</strong></li>
+                        <li><strong>LeetCode 515 - Find Largest Value in Each Tree Row</strong></li>
+                        <li><strong>LeetCode 542 - 01 Matrix</strong></li>
+                        <li><strong>LeetCode 752 - Open the Lock</strong></li>
+                        <li><strong>LeetCode 863 - All Nodes Distance K in Binary Tree</strong></li>
+                        <li><strong>LeetCode 994 - Rotting Oranges</strong></li>
+                    </ol>
+
+                    <h3>Hard Problems:</h3>
+                    <ol start="21">
+                        <li><strong>LeetCode 126 - Word Ladder II</strong></li>
+                        <li><strong>LeetCode 127 - Word Ladder</strong></li>
+                        <li><strong>LeetCode 297 - Serialize and Deserialize Binary Tree</strong></li>
+                        <li><strong>LeetCode 317 - Shortest Distance from All Buildings</strong></li>
+                        <li><strong>LeetCode 815 - Bus Routes</strong></li>
+                        <li><strong>LeetCode 854 - K-Similar Strings</strong></li>
+                        <li><strong>LeetCode 1091 - Shortest Path in Binary Matrix</strong></li>
+                        <li><strong>LeetCode 1345 - Jump Game IV</strong></li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- HackerRank Problems Section -->
+            <section id="hackerrank" class="section">
+                <div class="section-header">
+                    <h2>12. HackerRank Problems</h2>
+                </div>
+                <div class="section-content">
+                    <ol>
+                        <li><strong>Breadth First Search: Shortest Reach</strong></li>
+                        <li><strong>BFS: Shortest Reach in a Graph</strong></li>
+                        <li><strong>Castle on the Grid</strong></li>
+                        <li><strong>Snakes and Ladders: The Quickest Way Up</strong></li>
+                        <li><strong>The Shortest Path</strong></li>
+                        <li><strong>Journey to the Moon</strong></li>
+                        <li><strong>Connected Cells in a Grid</strong></li>
+                        <li><strong>Matrix Layer Rotation</strong></li>
+                        <li><strong>Down to Zero II</strong></li>
+                        <li><strong>KnightL on a Chessboard</strong></li>
+                        <li><strong>Even Tree</strong></li>
+                        <li><strong>Roads and Libraries</strong></li>
+                        <li><strong>Find the nearest clone</strong></li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Codeforces Problems Section -->
+            <section id="codeforces" class="section">
+                <div class="section-header">
+                    <h2>13. Codeforces Problems</h2>
+                </div>
+                <div class="section-content">
+                    <ol>
+                        <li><strong>Codeforces 20C - Dijkstra?</strong></li>
+                        <li><strong>Codeforces 115A - Party</strong></li>
+                        <li><strong>Codeforces 217A - Ice Skating</strong></li>
+                        <li><strong>Codeforces 242C - King's Path</strong></li>
+                        <li><strong>Codeforces 277A - Learning Languages</strong></li>
+                        <li><strong>Codeforces 445B - DZY Loves Chemistry</strong></li>
+                        <li><strong>Codeforces 520B - Two Buttons</strong></li>
+                        <li><strong>Codeforces 580C - Kefa and Park</strong></li>
+                        <li><strong>Codeforces 601A - The Two Routes</strong></li>
+                        <li><strong>Codeforces 653C - Bear and Up-Down</strong></li>
+                        <li><strong>Codeforces 771A - Bear and Friendship Condition</strong></li>
+                        <li><strong>Codeforces 1065B - Vasya and Isolated Vertices</strong></li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- CodeChef Problems Section -->
+            <section id="codechef" class="section">
+                <div class="section-header">
+                    <h2>14. CodeChef Problems</h2>
+                </div>
+                <div class="section-content">
+                    <ol>
+                        <li><strong>FIRESC - Fire Escape Routes</strong></li>
+                        <li><strong>CHEFBM - Chef and Beautiful Matrix</strong></li>
+                        <li><strong>SPCANDY - Splitting Candies</strong></li>
+                        <li><strong>PPATH - Prime Path</strong></li>
+                        <li><strong>KPRIME - K-Primes</strong></li>
+                        <li><strong>GRAPHCNT - Counting on a directed graph</strong></li>
+                        <li><strong>MINTR - Minimum Tree</strong></li>
+                        <li><strong>DIGJUMP - Digit Jump</strong></li>
+                        <li><strong>TOTR - Tourist Translations</strong></li>
+                        <li><strong>MAKEMAZE - Make Maze</strong></li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Company Interview Questions Section -->
+            <section id="company-questions" class="section">
+                <div class="section-header">
+                    <h2>15. Company Interview Questions</h2>
+                </div>
+                <div class="section-content">
+                    <h3>Google:</h3>
+                    <ul>
+                        <li><strong>Word Ladder</strong> - Find shortest transformation sequence</li>
+                        <li><strong>Number of Islands</strong> - Count islands in grid</li>
+                        <li><strong>Walls and Gates</strong> - Fill rooms with distance to nearest gate</li>
+                        <li><strong>Shortest Distance from All Buildings</strong> - Find optimal location</li>
+                        <li><strong>Shortest Path in Binary Matrix</strong> - Navigate through grid</li>
+                    </ul>
+
+                    <h3>Amazon:</h3>
+                    <ul>
+                        <li><strong>Rotting Oranges</strong> - Multi-source BFS problem</li>
+                        <li><strong>01 Matrix</strong> - Distance to nearest 0</li>
+                        <li><strong>Clone Graph</strong> - Deep copy of graph</li>
+                        <li><strong>Binary Tree Level Order Traversal</strong></li>
+                        <li><strong>Minimum Knight Moves</strong> - Chess knight shortest path</li>
+                    </ul>
+
+                    <h3>Microsoft:</h3>
+                    <ul>
+                        <li><strong>Binary Tree Right Side View</strong></li>
+                        <li><strong>Course Schedule</strong> - Detect cycle in directed graph</li>
+                        <li><strong>Minimum Genetic Mutation</strong></li>
+                        <li><strong>Shortest Bridge</strong> - Connect two islands</li>
+                        <li><strong>Open the Lock</strong> - State space search</li>
+                    </ul>
+
+                    <h3>Facebook (Meta):</h3>
+                    <ul>
+                        <li><strong>Binary Tree Zigzag Level Order Traversal</strong></li>
+                        <li><strong>Shortest Path to Get All Keys</strong></li>
+                        <li><strong>Serialize and Deserialize Binary Tree</strong></li>
+                        <li><strong>All Nodes Distance K in Binary Tree</strong></li>
+                        <li><strong>Minimum Height Trees</strong></li>
+                    </ul>
+
+                    <h3>Apple:</h3>
+                    <ul>
+                        <li><strong>Maximum Depth of Binary Tree</strong></li>
+                        <li><strong>Symmetric Tree</strong></li>
+                        <li><strong>Average of Levels in Binary Tree</strong></li>
+                        <li><strong>Flood Fill</strong></li>
+                        <li><strong>Snakes and Ladders</strong></li>
+                    </ul>
+
+                    <h3>LinkedIn:</h3>
+                    <ul>
+                        <li><strong>Find Largest Value in Each Tree Row</strong></li>
+                        <li><strong>Perfect Squares</strong> - Minimum steps to reach target</li>
+                        <li><strong>Shortest Word Distance</strong></li>
+                        <li><strong>Evaluate Division</strong> - Graph with weighted edges</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Comparative Table Section -->
+            <section id="comparative-table" class="section">
+                <div class="section-header">
+                    <h2>16. Comparative Table</h2>
+                </div>
+                <div class="section-content">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aspect</th>
+                                    <th>BFS</th>
+                                    <th>DFS</th>
+                                    <th>Dijkstra</th>
+                                    <th>A*</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Data Structure</strong></td>
+                                    <td>Queue (FIFO)</td>
+                                    <td>Stack (LIFO)</td>
+                                    <td>Priority Queue</td>
+                                    <td>Priority Queue</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Traversal</strong></td>
+                                    <td>Level by level</td>
+                                    <td>Depth-first</td>
+                                    <td>Shortest distance</td>
+                                    <td>Heuristic-guided</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Time Complexity</strong></td>
+                                    <td>O(V + E)</td>
+                                    <td>O(V + E)</td>
+                                    <td>O((V + E) log V)</td>
+                                    <td>O(b^d)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Space Complexity</strong></td>
+                                    <td>O(V)</td>
+                                    <td>O(h) h=height</td>
+                                    <td>O(V)</td>
+                                    <td>O(b^d)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Shortest Path</strong></td>
+                                    <td>✓ (Unweighted)</td>
+                                    <td>✗ No</td>
+                                    <td>✓ (Weighted)</td>
+                                    <td>✓ (Weighted)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Optimal</strong></td>
+                                    <td>Yes (unweighted)</td>
+                                    <td>No</td>
+                                    <td>Yes</td>
+                                    <td>Yes</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Complete</strong></td>
+                                    <td>Yes</td>
+                                    <td>No (infinite depth)</td>
+                                    <td>Yes</td>
+                                    <td>Yes</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Memory Usage</strong></td>
+                                    <td>Higher</td>
+                                    <td>Lower</td>
+                                    <td>Higher</td>
+                                    <td>Variable</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Best For</strong></td>
+                                    <td>Shortest path, Level order</td>
+                                    <td>Backtracking, Cycle detection</td>
+                                    <td>Weighted shortest path</td>
+                                    <td>Path with heuristic</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Use Cases</strong></td>
+                                    <td>Social networks, Web crawlers</td>
+                                    <td>Maze solving, Topological sort</td>
+                                    <td>GPS, Network routing</td>
+                                    <td>Games, Robotics</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>BFS Variants Comparison:</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Variant</th>
+                                    <th>Description</th>
+                                    <th>Time Complexity</th>
+                                    <th>Use Case</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Standard BFS</strong></td>
+                                    <td>Single source, unweighted</td>
+                                    <td>O(V + E)</td>
+                                    <td>Basic traversal</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Multi-Source BFS</strong></td>
+                                    <td>Multiple starting points</td>
+                                    <td>O(V + E)</td>
+                                    <td>Rotting Oranges</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Bidirectional BFS</strong></td>
+                                    <td>Search from both ends</td>
+                                    <td>O(b^(d/2))</td>
+                                    <td>Word Ladder</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>0-1 BFS</strong></td>
+                                    <td>Edges with weights 0 or 1</td>
+                                    <td>O(V + E)</td>
+                                    <td>Grid with obstacles</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Real-World Applications Section -->
+            <section id="applications" class="section">
+                <div class="section-header">
+                    <h2>17. Where this Pattern is Actually Used in Computer Science Fields</h2>
+                </div>
+
+                <div class="section-content">
+
+                    <!-- 1️⃣ Social Networks -->
+                    <h3>1. Social Networks</h3>
+                    <h4>Finding Friends at Distance K (LinkedIn, Facebook):</h4>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Social Network Friend Finder</span>
+                            <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy code">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque, defaultdict
+
+class SocialNetwork:
+    def __init__(self):
+        self.friendships = defaultdict(list)
+    
+    def add_friendship(self, user1, user2):
+        """Add bidirectional friendship"""
+        self.friendships[user1].append(user2)
+        self.friendships[user2].append(user1)
+    
+    def find_friends_at_distance_k(self, user, k):
+        """Find all friends exactly k connections away"""
+        if k == 0:
+            return [user]
+        
+        visited = {user}
+        queue = deque([(user, 0)])
+        friends_at_k = []
+        
+        while queue:
+            current_user, distance = queue.popleft()
+            
+            if distance == k:
+                friends_at_k.append(current_user)
+                continue
+            
+            for friend in self.friendships[current_user]:
+                if friend not in visited:
+                    visited.add(friend)
+                    queue.append((friend, distance + 1))
+        
+        return friends_at_k
+    
+    def suggest_mutual_friends(self, user):
+        """Suggest people with mutual friends"""
+        friends = set(self.friendships[user])
+        suggestions = defaultdict(int)
+        
+        for friend in friends:
+            for fof in self.friendships[friend]:
+                if fof != user and fof not in friends:
+                    suggestions[fof] += 1
+        
+        return sorted(suggestions.items(), key=lambda x: x[1], reverse=True)
+    
+    def shortest_connection_path(self, user1, user2):
+        """Find shortest connection path between two users"""
+        if user1 == user2:
+            return [user1]
+        
+        visited = {user1}
+        queue = deque([(user1, [user1])])
+        
+        while queue:
+            current_user, path = queue.popleft()
+            
+            for friend in self.friendships[current_user]:
+                if friend == user2:
+                    return path + [friend]
+                
+                if friend not in visited:
+                    visited.add(friend)
+                    queue.append((friend, path + [friend]))
+        
+        return None
+
+# Example
+network = SocialNetwork()
+connections = [
+    ("Alice", "Bob"), ("Alice", "Charlie"),
+    ("Bob", "David"), ("Charlie", "David"),
+    ("David", "Eve"), ("Eve", "Frank"),
+    ("Bob", "Grace")
+]
+
+for u1, u2 in connections:
+    network.add_friendship(u1, u2)
+
+print("=== Social Network Analysis ===")
+print("Friends 2 connections away from Alice:", network.find_friends_at_distance_k('Alice', 2))
+print("\nFriend suggestions for Alice:", network.suggest_mutual_friends('Alice')[:3])
+print("\nConnection path from Alice to Frank:", network.shortest_connection_path('Alice', 'Frank'))</code></pre>
+                    </div>
+
+                    <!-- 2️⃣ Web Crawlers -->
+                    <h3>2. Web Crawlers & Search Engines</h3>
+                    <h4>Web Page Crawler (Google, Bing):</h4>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - Web Crawler</span>
+                            <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy code">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque
+from urllib.parse import urljoin, urlparse
+
+class WebCrawler:
+    def __init__(self, max_depth=3, max_pages=100):
+        self.max_depth = max_depth
+        self.max_pages = max_pages
+        self.visited = set()
+    
+    def crawl_bfs(self, start_url, domain_only=True):
+        """BFS-based web crawler"""
+        queue = deque([(start_url, 0)])
+        self.visited.add(start_url)
+        crawled_pages = []
+        start_domain = urlparse(start_url).netloc
+        
+        while queue and len(crawled_pages) < self.max_pages:
+            current_url, depth = queue.popleft()
+            if depth > self.max_depth:
+                continue
+            
+            page_data = self.fetch_page(current_url)
+            crawled_pages.append({
+                'url': current_url,
+                'depth': depth,
+                'title': page_data['title'],
+                'links_found': len(page_data['links'])
+            })
+            
+            for link in page_data['links']:
+                full_url = urljoin(current_url, link)
+                if domain_only:
+                    if urlparse(full_url).netloc != start_domain:
+                        continue
+                if full_url not in self.visited:
+                    self.visited.add(full_url)
+                    queue.append((full_url, depth + 1))
+        
+        return crawled_pages
+    
+    def fetch_page(self, url):
+        """Simulated fetch"""
+        simulated_links = {
+            'https://example.com': ['/about', '/products', '/contact'],
+            'https://example.com/about': ['/team', '/history'],
+            'https://example.com/products': ['/product1', '/product2'],
+        }
+        return {'title': f'Page: {url}', 'links': simulated_links.get(url, [])}
+
+# Example
+crawler = WebCrawler(max_depth=2, max_pages=10)
+start_url = 'https://example.com'
+crawled = crawler.crawl_bfs(start_url)
+print("\\n=== Web Crawler (BFS) ===")
+print("Starting URL:", start_url)
+print("Pages crawled:", len(crawled))
+for page in crawled[:5]:
+    print(f"Depth {page['depth']}: {page['url']} (found {page['links_found']} links)")</code></pre>
+                    </div>
+
+                    <!-- 3️⃣ GPS Navigation -->
+                    <h3>3. GPS Navigation & Route Planning</h3>
+                    <h4>Shortest Path Navigation (Google Maps, Waze):</h4>
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span>Python - GPS Navigation System</span>
+                            <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy code">Copy</button>
+                        </div>
+                        <pre><code class="language-python">from collections import deque, defaultdict
+
+class GPSNavigation:
+    def __init__(self):
+        self.road_network = defaultdict(list)
+        self.location_names = {}
+    
+    def add_road(self, loc1, loc2, bidirectional=True):
+        self.road_network[loc1].append(loc2)
+        if bidirectional:
+            self.road_network[loc2].append(loc1)
+    
+    def set_location_name(self, loc_id, name):
+        self.location_names[loc_id] = name
+    
+    def find_shortest_route(self, start, end):
+        """Find shortest route using BFS"""
+        if start == end:
+            return [start], 0
+        
+        visited = {start}
+        queue = deque([(start, [start], 0)])
+        
+        while queue:
+            current, path, dist = queue.popleft()
+            for nxt in self.road_network[current]:
+                if nxt == end:
+                    return path + [nxt], dist + 1
+                if nxt not in visited:
+                    visited.add(nxt)
+                    queue.append((nxt, path + [nxt], dist + 1))
+        return None, -1
+
+# Example
+gps = GPSNavigation()
+locations = {
+    'A': 'Home', 'B': 'Office', 'C': 'Mall',
+    'D': 'Park', 'E': 'Restaurant', 'F': 'Hospital',
+    'G': 'School', 'H': 'Airport'
+}
+for id, name in locations.items():
+    gps.set_location_name(id, name)
+
+roads = [
+    ('A', 'B'), ('A', 'C'), ('B', 'D'),
+    ('C', 'D'), ('D', 'E'), ('D', 'F'),
+    ('E', 'G'), ('F', 'G'), ('G', 'H'), ('B', 'E')
+]
+for a, b in roads:
+    gps.add_road(a, b)
+
+start, end = 'A', 'H'
+route, distance = gps.find_shortest_route(start, end)
+if route:
+    print("\\n=== GPS Navigation System ===")
+    route_names = [f"{x} ({gps.location_names[x]})" for x in route]
+    print(f"Shortest route from {gps.location_names[start]} to {gps.location_names[end]}:")
+    print(" → ".join(route_names))
+    print(f"Distance: {distance} segments")</code></pre>
+                    </div>
+
+                    <!-- ✅ Key Takeaways -->
+                    <div class="alert alert-success">
+                        <h4>Key Takeaways:</h4>
+                        <ul>
+                            <li><strong>BFS is fundamental</strong> to many real-world systems</li>
+                            <li><strong>Level-by-level exploration</strong> makes BFS perfect for shortest path problems
+                            </li>
+                            <li><strong>Guaranteed optimality</strong> in unweighted graphs</li>
+                            <li><strong>Scalability considerations</strong> – BFS can use high memory</li>
+                            <li><strong>Variants and optimizations</strong> – Multi-source, Bidirectional, and 0–1 BFS
+                            </li>
+                            <li><strong>Real-time systems</strong> – BFS provides predictable performance</li>
+                        </ul>
+                        <p>BFS demonstrates how a simple algorithmic pattern can power complex systems across diverse
+                            domains in computer science, from social networking to game development.</p>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+    <script>
+        function copyCode(button) {
+            const codeBlock = button.parentElement.nextElementSibling.querySelector('code');
+            const text = codeBlock.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy code: ', err);
+            });
+        }
+
+        function updateProgressBar() {
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = (scrollTop / scrollHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function updateBackToTopButton() {
+            const backToTop = document.getElementById('backToTop');
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        }
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+
+                if (targetSection) {
+                    const navHeight = document.querySelector('.nav').offsetHeight;
+                    const targetPosition = targetSection.offsetTop - navHeight - 20;
+
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            updateProgressBar();
+            updateBackToTopButton();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateProgressBar();
+            updateBackToTopButton();
+        });
+
+        document.querySelectorAll('pre').forEach(pre => {
+            pre.addEventListener('mouseover', () => {
+                pre.style.transform = 'scale(1.02)';
+                pre.style.transition = 'transform 0.3s ease';
+            });
+
+            pre.addEventListener('mouseout', () => {
+                pre.style.transform = 'scale(1)';
+            });
+        });
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+
+</html>
